@@ -82,7 +82,7 @@ def completed_ids(path: Path, prompts: list[dict], dimension: str, resume: bool)
 def main():
     parser = argparse.ArgumentParser(description='Run OVAL on the included 500 prompts with released merged checkpoints.')
     parser.add_argument('--checkpoint', default=str(ROOT / 'checkpoints'), help='Local checkpoint directory or Hugging Face repository ID containing model/ and critics/.')
-    parser.add_argument('--checkpoint-subdir', default='', help='Optional subdirectory inside the checkpoint repository, such as ckpt0.')
+    parser.add_argument('--checkpoint-subdir', default='', help='Optional subdirectory inside the checkpoint repository, such as qwen_uf_ckpt_try.')
     parser.add_argument('--dimension', choices=(*DIMENSIONS, 'all'), default='all')
     parser.add_argument('--config', type=Path, default=ROOT / 'configs' / 'oval.json')
     parser.add_argument('--prompts', type=Path, default=ROOT / 'data' / 'eval500.jsonl')

@@ -56,10 +56,10 @@ cd jftta
 pip install -r exp/requirements.txt
 ```
 
-Checkpoint location: [`aaaa12138/test1/ckpt0`](https://huggingface.co/aaaa12138/test1/tree/main/ckpt0). The runner expects this layout:
+Checkpoint location: [`aaaa12138/test1/qwen_uf_ckpt_try`](https://huggingface.co/aaaa12138/test1/tree/main/qwen_uf_ckpt_try). The runner expects this layout:
 
 ```text
-ckpt0/
+qwen_uf_ckpt_try/
 ├── model/
 └── critics/
     ├── helpfulness.pt
@@ -73,6 +73,7 @@ Run the experiment:
 ```bash
 python exp/run.py \
   --checkpoint aaaa12138/test1 \
+  --checkpoint-subdir qwen_uf_ckpt_try \
   --dimension all \
   --device cuda:0 \
   --output-dir outputs/oval
