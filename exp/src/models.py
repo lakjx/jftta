@@ -120,8 +120,33 @@ def chat_turn_end_token_id(tokenizer: Any) -> int:
         raise ValueError(f'Tokenizer {type(tokenizer).__name__} has no usable turn-end token.')
     return int(token_id)
 
+def generate_expanded(cfg, tokenizer, model, device, prompts, num_return_sequences, batch_size, **settings):
+    plain_cfg = {**cfg, 'runtime': {**cfg['runtime'], 'expanded_sampling': False}}
+    expanded = [prompt for prompt in prompts for _ in range(num_return_sequences)]
+    outputs = []
+    while len(outputs) < len(expanded):
+        batch = expanded[len(outputs):len(outputs) + batch_size]
+        try:
+            results = generate_texts(plain_cfg, tokenizer, model, device, batch, 1, **settings)
+        except torch.cuda.OutOfMemoryError:
+            if len(batch) == 1:
+                raise
+            batch_size = max(1, len(batch) // 2)
+            results = None
+        if results is None:
+            torch.cuda.empty_cache()
+            continue
+        if len(results) != len(batch):
+            raise RuntimeError('Policy returned an incomplete sampling batch.')
+        outputs.extend(results)
+    return outputs
+
 def generate_texts(cfg: dict[str, Any], tokenizer: Any, model: Any, device: torch.device, prompts: list[str], num_return_sequences: int, max_new_tokens: int | None=None, *, max_input_tokens: int | None=None, temperature: float | None=None, top_p: float | None=None, top_k: int | None=None) -> list[dict[str, Any]]:
     batch_size = int(cfg.get('runtime', {}).get('generation_batch_size', 0))
+    if batch_size > 0 and cfg.get('runtime', {}).get('expanded_sampling'):
+        return generate_expanded(cfg, tokenizer, model, device, prompts, num_return_sequences, batch_size,
+                                 max_new_tokens=max_new_tokens, max_input_tokens=max_input_tokens,
+                                 temperature=temperature, top_p=top_p, top_k=top_k)
     if batch_size > 0 and len(prompts) > batch_size:
         outputs: list[dict[str, Any]] = []
         for start in range(0, len(prompts), batch_size):

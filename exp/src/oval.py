@@ -57,7 +57,7 @@ def generate_ftrl_mpc(cfg: dict[str, Any], tokenizer: Any, model: Any, judge: Pa
         if remaining <= 0:
             break
         current_max = min(segment_max, remaining)
-        prompt_text = render_chat_with_assistant_prefix(tokenizer, '', prompt['prompt'], prefix)
+        prompt_text = render_chat_with_assistant_prefix(tokenizer, cfg['generation'].get('system_prompt', ''), prompt['prompt'], prefix)
         outputs = generate_texts(cfg, tokenizer, model, device, [prompt_text], candidates_per_step, max_new_tokens=current_max)
         candidates: list[dict[str, Any]] = []
         for idx, item in enumerate(outputs):
@@ -152,7 +152,7 @@ def generate_ftrl_lookahead_records(cfg: dict[str, Any], tokenizer: Any, model: 
             records.append({'action_index': action_index, 'rollout_index': 0, 'target_candidate': segment, 'text': prefix_after, 'raw': candidate['raw'], 'lookahead_continuation': ''})
             continue
         rollout_tokens = min(lookahead_max_tokens, remaining)
-        prompt_text = render_chat_with_assistant_prefix(tokenizer, '', prompt, prefix_after)
+        prompt_text = render_chat_with_assistant_prefix(tokenizer, cfg['generation'].get('system_prompt', ''), prompt, prefix_after)
         for rollout_index in range(lookahead_per_action):
             jobs.append((rollout_tokens, prompt_text, (action_index, rollout_index, segment, prefix_after)))
     for rollout_tokens in sorted({tokens for tokens, _, _ in jobs}, reverse=True):
